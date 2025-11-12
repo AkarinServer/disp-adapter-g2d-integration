@@ -1,0 +1,33 @@
+# Kernel module build artifacts
+*.ko
+*.o
+*.mod.c
+*.mod.o
+*.symvers
+*.order
+Module.symvers
+modules.order
+.tmp_versions/
+.*.cmd
+.*.d
+.*.o.cmd
+
+# Device tree
+*.dtb
+*.dtbo
+
+# Backup files
+*~
+*.bak
+*.swp
+*.orig
+
+# IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# OS
+.DS_Store
+Thumbs.db
+

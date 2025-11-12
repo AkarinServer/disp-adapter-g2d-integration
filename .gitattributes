@@ -1,0 +1,9 @@
+* text=auto
+*.c text
+*.h text
+*.dts text
+*.dtsi text
+*.patch text
+*.md text
+*.sh text eol=lf
+Makefile text eol=lf

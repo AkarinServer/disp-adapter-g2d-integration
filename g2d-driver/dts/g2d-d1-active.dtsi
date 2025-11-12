@@ -1,0 +1,19 @@
+/*
+ * Active G2D Device Tree Node for Allwinner D1
+ * 
+ * This device tree node enables G2D hardware acceleration on D1.
+ * Based on D1-H Linux G2D Development Guide.
+ */
+
+&soc {
+	g2d: g2d@01480000 {
+		compatible = "allwinner,sunxi-g2d";
+		reg = <0x0 0x01480000 0x0 0xbffff>;
+		interrupts = <0x5 0x4>;  /* PLIC interrupt 5, level high */
+		clocks = <&ccu CLK_BUS_G2D>, <&ccu CLK_G2D>;
+		clock-names = "bus", "mod";
+		resets = <&ccu RST_BUS_G2D>;
+		status = "okay";
+	};
+};
+

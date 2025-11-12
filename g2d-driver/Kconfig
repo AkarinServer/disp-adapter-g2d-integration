@@ -1,0 +1,11 @@
+
+config SUN4I_G2D
+	depends on ARCH_SUN4I || ARCH_SUN20I
+	tristate "SUN4I/SUN20I G2D"
+	default y
+#	depends on HAS_IOMEM
+	help
+	  Support for Allwinner G2D (Graphics 2D) hardware acceleration.
+	  This driver supports SUN4I (A10/A20) and SUN20I (D1) SoCs.
+
+

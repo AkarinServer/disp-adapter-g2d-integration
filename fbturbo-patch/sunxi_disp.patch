@@ -1,0 +1,63 @@
+--- a/src/sunxi_disp.c
++++ b/src/sunxi_disp.c
+@@ -85,7 +85,10 @@
+     /* store the already existing mapping done by xserver */
+     ctx->xserver_fbmem = xserver_fbmem;
+ 
+-    ctx->fd_disp = open("/dev/disp", O_RDWR);
++    // 尝试打开 /dev/disp（可选，如果不存在可以继续）
++    ctx->fd_disp = open("/dev/disp", O_RDWR);
++    if (ctx->fd_disp < 0) {
++        // /dev/disp 不存在，但可以继续使用 G2D
++        ctx->fd_disp = -1;
++    }
+ 
+     /* maybe it's even not a sunxi hardware */
+     if (ctx->fd_disp < 0) {
+@@ -145,6 +148,8 @@
+     }
+ 
+     /* Get the id of the screen layer */
++    /* FBIOGET_LAYER_HDL may not be available on DRM-based systems */
++    ctx->gfx_layer_id = -1;  /* Default to -1 if not available */
+     if (ioctl(ctx->fd_fb,
+               ctx->fb_id == 0 ? FBIOGET_LAYER_HDL_0 : FBIOGET_LAYER_HDL_1,
+               &ctx->gfx_layer_id))
+@@ -154,11 +159,15 @@
+                   ctx->fb_id == 0 ? FBIOGET_LAYER_HDL_1 : FBIOGET_LAYER_HDL_0,
+                   &ctx->gfx_layer_id))
+         {
+-            close(ctx->fd_disp);
+-            free(ctx);
+-            return NULL;
++            /* Both failed, set to -1 and continue */
++            ctx->gfx_layer_id = -1;
++            xf86DrvMsg(0, X_WARNING, "sunxi_disp_init: FBIOGET_LAYER_HDL failed, continuing without layer ID\n");
+         }
+     }
++    xf86DrvMsg(0, X_INFO, "sunxi_disp_init: gfx_layer_id=%d\n", ctx->gfx_layer_id);
++
++    // sunxi_layer_reserve 需要 /dev/disp，如果没有则跳过
++    if (ctx->fd_disp >= 0 && sunxi_layer_reserve(ctx) < 0)
++    {
++        if (ctx->fd_disp >= 0) close(ctx->fd_disp);
++        free(ctx);
++        return NULL;
++    }
+ 
+-    if (sunxi_layer_reserve(ctx) < 0)
+-    {
+-        close(ctx->fd_disp);
+-        free(ctx);
+-        return NULL;
+-    }
+-
+     ctx->fd_g2d = open("/dev/g2d", O_RDWR);
+ 
+     if (ctx->fd_g2d < 0) {
+-      close(ctx->fd_disp);
++      if (ctx->fd_disp >= 0) close(ctx->fd_disp);
+       free(ctx);
+       return NULL;
+     }
+
